@@ -45,7 +45,7 @@ export default async function HomePage({
             <Link href="#formats" className="btn btn-ghost">Nos formats</Link>
           </div>
         </div>
-        <Vial className="mx-auto w-full max-w-xs md:max-w-sm" />
+        <img src="./9pm.jpg" className="mx-auto w-full max-w-xs md:max-w-sm" />
       </section>
 
       {/* PACKS */}
