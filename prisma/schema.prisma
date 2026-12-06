@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique
+  name        String
+  inspiredBy  String   @default("")      // ex : "Inspiré de Sauvage"
+  description String   @default("")
+  notes       String   @default("")      // notes olfactives séparées par des virgules
+  gender      String   @default("mixte") // homme | femme | mixte
+  images      String   @default("[]")    // tableau JSON de chemins : ["/uploads/xxx.jpg"]
+  price5      Int?                       // prix du décant 5 ml en MAD (null = non proposé)
+  price10     Int?                       // prix du décant 10 ml en MAD (null = non proposé)
+  shipping    Int?                       // frais de livraison en MAD (null = non mentionnés, 0 = livraison incluse)
+  inStock     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Pack {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique
+  name        String
+  description String   @default("")
+  images      String   @default("[]")  // tableau JSON de chemins d'images
+  price       Int                       // prix du pack en MAD
+  shipping    Int?                      // frais de livraison en MAD (null = non mentionnés, 0 = livraison incluse)
+  items       String   @default("[]")  // JSON : [{ "productId": 1, "ml": 5 }, ...]
+  inStock     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

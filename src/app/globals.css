@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-mist text-ink font-sans antialiased; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-amber; }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors;
+  }
+  .btn-primary { @apply bg-ink text-glass hover:bg-amber-deep; }
+  .btn-ghost { @apply border border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-glass; }
+  .field {
+    @apply w-full rounded-lg border border-line bg-glass px-4 py-2.5 text-sm outline-none focus:border-amber;
+  }
+}
+
+/* Le flacon se remplit une seule fois au chargement de la page d'accueil */
+@keyframes fill-up {
+  from { transform: translateY(270px); }
+  to   { transform: translateY(0); }
+}
+.vial-liquid { animation: fill-up 2.4s cubic-bezier(.22,.8,.3,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vial-liquid { animation: none; }
+  html { scroll-behavior: auto; }
+}
