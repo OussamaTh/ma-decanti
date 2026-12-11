@@ -9,7 +9,7 @@ export default function Footer() {
         <div>
           <Logo className="text-3xl" />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-glass/70">
-            Des décants de parfums inspirés des grandes signatures, pour sentir bon sans vider votre portefeuille.
+            Des décants de parfums de dupes 100% Originales et Authentics, pour sentir bon sans vider votre portefeuille.
           </p>
         </div>
         <div className="md:text-right">
@@ -22,7 +22,7 @@ export default function Footer() {
       </div>
       <div className="space-y-2 border-t border-glass/15 px-5 py-6 text-center text-xs text-glass/55">
         <p>Ce site ne collecte aucune donnée sur ses visiteurs. Les commandes se font par message direct sur WhatsApp.</p>
-        <p>© {new Date().getFullYear()} My Decanti. Les parfums « inspirés de » sont des créations indépendantes, non affiliées aux marques citées.</p>
+        <p>© {new Date().getFullYear()} Ma Decanti. Les parfums « inspirés de » sont des créations indépendantes, non affiliées aux marques citées.</p>
       </div>
     </footer>
   );
