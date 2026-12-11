@@ -37,7 +37,7 @@ export default function ProductBuy({ name, price5, price10, shipping, inStock }:
 
       <p className="mt-8 font-display text-4xl">{formatMAD(current.price)}</p>
       {shippingTotalText(current.price, shipping) && (
-        <p className="mt-1 text-sm text-sage">A partir de {shippingTotalText(current.price, shipping)}</p>
+        <p className="mt-1 text-sm text-sage">à partir de{shippingTotalText(current.price, shipping)}</p>
       )}
 
       {inStock ? (

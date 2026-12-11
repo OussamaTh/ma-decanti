@@ -19,7 +19,6 @@ model Product {
   price5      Int?                       // prix du décant 5 ml en MAD (null = non proposé)
   price10     Int?                       // prix du décant 10 ml en MAD (null = non proposé)
   shipping    Int?                       // frais de livraison en MAD (null = non mentionnés, 0 = livraison incluse)
-  shippingMax Int?                       // borne haute si les frais sont une fourchette (ex : 19 à 35)
   inStock     Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -33,9 +32,6 @@ model Pack {
   images      String   @default("[]")  // tableau JSON de chemins d'images
   price       Int                       // prix du pack en MAD
   shipping    Int?                      // frais de livraison en MAD (null = non mentionnés, 0 = livraison incluse)
-  shippingMax Int?                      // borne haute si les frais sont une fourchette (ex : 19 à 35)
-  giftProductId Int?                    // décant offert avec le pack (facultatif)
-  giftMl        Int?                    // format du décant offert : 5 ou 10
   items       String   @default("[]")  // JSON : [{ "productId": 1, "ml": 5 }, ...]
   inStock     Boolean  @default(true)
   createdAt   DateTime @default(now())

@@ -12,8 +12,7 @@ type ProductOption = { id: number; name: string; price5: number | null; price10:
 type Row = { productId: number; ml: number };
 export type PackFormData = {
   id: number; name: string; description: string; images: string[];
-  price: number; shipping: number | null; shippingMax: number | null;
-  giftProductId: number | null; giftMl: number | null; items: Row[]; inStock: boolean;
+  price: number; shipping: number | null; items: Row[]; inStock: boolean;
 };
 
 export default function PackForm({ pack, products }: { pack?: PackFormData; products: ProductOption[] }) {
@@ -21,8 +20,6 @@ export default function PackForm({ pack, products }: { pack?: PackFormData; prod
   const [kept, setKept] = useState<string[]>(pack?.images ?? []);
   const [previews, setPreviews] = useState<string[]>([]);
   const [rows, setRows] = useState<Row[]>(pack?.items ?? []);
-  const [giftId, setGiftId] = useState<string>(pack?.giftProductId ? String(pack.giftProductId) : "");
-  const [giftMl, setGiftMl] = useState<number>(pack?.giftMl ?? 5);
 
   const byId = (id: number) => products.find((p) => p.id === id);
   const sizesOf = (id: number, current?: number) => {
@@ -35,8 +32,7 @@ export default function PackForm({ pack, products }: { pack?: PackFormData; prod
     const p = byId(r.productId);
     return (r.ml === 5 ? p?.price5 : p?.price10) ?? 0;
   };
-  const giftPrice = giftId ? priceOf({ productId: Number(giftId), ml: giftMl }) : 0;
-  const regular = rows.reduce((s, r) => s + priceOf(r), 0) + giftPrice;
+  const regular = rows.reduce((s, r) => s + priceOf(r), 0);
 
   const update = (i: number, patch: Partial<Row>) =>
     setRows(rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
@@ -93,32 +89,6 @@ export default function PackForm({ pack, products }: { pack?: PackFormData; prod
           )}
         </div>
 
-        <div>
-          <p className="mb-2 text-sm font-medium">Décant offert (facultatif)</p>
-          <div className="flex gap-2">
-            <select
-              name="giftProductId"
-              value={giftId}
-              onChange={(e) => {
-                setGiftId(e.target.value);
-                if (e.target.value) setGiftMl(sizesOf(Number(e.target.value))[0] ?? 5);
-              }}
-              className="field flex-1" aria-label="Parfum offert"
-            >
-              <option value="">Aucun</option>
-              {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-            <select
-              name="giftMl" value={giftMl} disabled={!giftId}
-              onChange={(e) => setGiftMl(Number(e.target.value))}
-              className="field w-28 disabled:opacity-50" aria-label="Format offert"
-            >
-              {sizesOf(Number(giftId), giftMl).map((ml) => <option key={ml} value={ml}>{ml} ml</option>)}
-            </select>
-          </div>
-          <p className="mt-1.5 text-xs text-sage">Un décant ajouté gratuitement au pack. Sa valeur est comptée dans l’économie affichée au client.</p>
-        </div>
-
         <div className="grid grid-cols-2 gap-4">
           <label className="block">
             <span className="mb-1.5 block text-sm font-medium">Prix du pack (MAD) *</span>
@@ -130,16 +100,13 @@ export default function PackForm({ pack, products }: { pack?: PackFormData; prod
           </div>
         </div>
 
-        <div>
-          <p className="mb-1.5 text-sm font-medium">Frais de livraison (MAD)</p>
-          <div className="grid grid-cols-2 gap-4">
-            <input name="shipping" type="number" min={0} defaultValue={pack?.shipping ?? ""} className="field" placeholder="À partir de : 19" aria-label="Frais de livraison minimum" />
-            <input name="shippingMax" type="number" min={0} defaultValue={pack?.shippingMax ?? ""} className="field" placeholder="Jusqu’à : 35" aria-label="Frais de livraison maximum" />
-          </div>
-          <p className="mt-1.5 text-xs text-sage">
-            Vide : le prix affiché est final. 0 : « Livraison incluse ». Un montant : il s’ajoute au prix. Avec un second montant, le client voit une fourchette (ex : 19 à 35 MAD).
-          </p>
-        </div>
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium">Frais de livraison (MAD)</span>
+          <input name="shipping" type="number" min={0} defaultValue={pack?.shipping ?? ""} className="field" placeholder="Ex : 19" />
+          <span className="mt-1.5 block text-xs text-sage">
+            Vide : le prix affiché est final. 0 : « Livraison incluse ». Sinon : le montant s’ajoute au prix (ex : 40 + 19).
+          </span>
+        </label>
         <label className="flex items-center gap-3 text-sm font-medium">
           <input type="checkbox" name="inStock" defaultChecked={pack?.inStock ?? true} className="h-4 w-4 accent-[#C98A2E]" />
           En stock

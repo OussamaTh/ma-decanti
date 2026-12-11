@@ -5,9 +5,7 @@ import { itemPrice, parsePackItems, type PackItem } from "./utils";
 export type HydratedPack = {
   pack: Pack;
   items: (PackItem & { product: Product })[];
-  /** Décant offert (facultatif) */
-  gift: { product: Product; ml: number } | null;
-  /** Somme des prix des décants vendus séparément (cadeau inclus) */
+  /** Somme des prix des décants vendus séparément */
   regular: number;
 };
 
@@ -21,15 +19,8 @@ async function hydrate(packs: Pack[]): Promise<HydratedPack[]> {
       const product = map.get(i.productId);
       return product ? [{ ...i, product }] : [];
     });
-    const giftProduct = pack.giftProductId ? map.get(pack.giftProductId) : undefined;
-    const gift =
-      giftProduct && (pack.giftMl === 5 || pack.giftMl === 10)
-        ? { product: giftProduct, ml: pack.giftMl }
-        : null;
-    const regular =
-      items.reduce((sum, i) => sum + (itemPrice(i.product, i.ml) ?? 0), 0) +
-      (gift ? itemPrice(gift.product, gift.ml) ?? 0 : 0);
-    return { pack, items, gift, regular };
+    const regular = items.reduce((sum, i) => sum + (itemPrice(i.product, i.ml) ?? 0), 0);
+    return { pack, items, regular };
   });
 }
 
