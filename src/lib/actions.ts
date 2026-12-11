@@ -91,6 +91,20 @@ async function saveFiles(files: File[]) {
   return saved;
 }
 
+async function trySaveFiles(files: File[]): Promise<{ added: string[] } | { error: string }> {
+  if (files.length === 0) return { added: [] };
+  if (process.env.VERCEL && !USE_BLOB) {
+    return { error: "Stockage d'images non configuré : connectez un store Vercel Blob au projet (variable BLOB_READ_WRITE_TOKEN manquante), puis redéployez." };
+  }
+  try {
+    return { added: await saveFiles(files) };
+  } catch (e) {
+    console.error("Échec de l'envoi des images :", e);
+    const detail = e instanceof Error ? e.message : "erreur inconnue";
+    return { error: `Échec de l'envoi des images : ${detail}` };
+  }
+}
+
 async function removeFiles(paths: string[]) {
   for (const p of paths) {
     if (p.startsWith("http")) {
@@ -117,6 +131,14 @@ function parseShipping(value: FormDataEntryValue | null) {
   if (!s) return null;
   const n = Math.round(Number(s));
   return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+// Fourchette de livraison : "shipping" = minimum, "shippingMax" = maximum (ignoré s'il n'est pas supérieur au minimum)
+function parseShippingPair(fd: FormData) {
+  const shipping = parseShipping(fd.get("shipping"));
+  let shippingMax = parseShipping(fd.get("shippingMax"));
+  if (shipping === null || shippingMax === null || shippingMax <= shipping) shippingMax = null;
+  return { shipping, shippingMax };
 }
 
 async function requireAdmin() {
@@ -146,7 +168,9 @@ export async function saveProduct(_: FormState, fd: FormData): Promise<FormState
 
   if (kept.length + files.length === 0) return { error: "Ajoutez au moins une image." };
 
-  const added = await saveFiles(files);
+  const saved = await trySaveFiles(files);
+  if ("error" in saved) return { error: saved.error };
+  const added = saved.added;
   if (kept.length + added.length === 0)
     return { error: "Images refusées : formats JPG, PNG, WebP ou AVIF, 5 Mo maximum." };
 
@@ -168,7 +192,7 @@ export async function saveProduct(_: FormState, fd: FormData): Promise<FormState
     images: JSON.stringify([...kept, ...added]),
     price5,
     price10,
-    shipping: parseShipping(fd.get("shipping")),
+    ...parseShippingPair(fd),
     inStock: fd.get("inStock") === "on",
   };
 
@@ -220,6 +244,18 @@ export async function savePack(_: FormState, fd: FormData): Promise<FormState> {
   if (price === null) return { error: "Renseignez le prix du pack." };
   if (items.length === 0) return { error: "Ajoutez au moins un décant dans le pack." };
 
+  // Décant offert (facultatif)
+  const giftId = Number(fd.get("giftProductId") || 0);
+  const giftMlRaw = Number(fd.get("giftMl") || 0);
+  let giftProductId: number | null = null;
+  let giftMl: number | null = null;
+  if (giftId) {
+    if (giftMlRaw !== 5 && giftMlRaw !== 10) return { error: "Choisissez le format du décant offert (5 ml ou 10 ml)." };
+    if (!(await prisma.product.findUnique({ where: { id: giftId } }))) return { error: "Le parfum offert est introuvable." };
+    giftProductId = giftId;
+    giftMl = giftMlRaw;
+  }
+
   const existing = id ? await prisma.pack.findUnique({ where: { id } }) : null;
   const oldImages = existing ? parseImages(existing.images) : [];
   const kept = oldImages.filter((i) => keep.includes(i));
@@ -227,7 +263,9 @@ export async function savePack(_: FormState, fd: FormData): Promise<FormState> {
 
   if (kept.length + files.length === 0) return { error: "Ajoutez au moins une image." };
 
-  const added = await saveFiles(files);
+  const saved = await trySaveFiles(files);
+  if ("error" in saved) return { error: saved.error };
+  const added = saved.added;
   if (kept.length + added.length === 0)
     return { error: "Images refusées : formats JPG, PNG, WebP ou AVIF, 5 Mo maximum." };
 
@@ -245,7 +283,9 @@ export async function savePack(_: FormState, fd: FormData): Promise<FormState> {
     description: String(fd.get("description") ?? "").trim(),
     images: JSON.stringify([...kept, ...added]),
     price,
-    shipping: parseShipping(fd.get("shipping")),
+    ...parseShippingPair(fd),
+    giftProductId,
+    giftMl,
     items: JSON.stringify(items),
     inStock: fd.get("inStock") === "on",
   };

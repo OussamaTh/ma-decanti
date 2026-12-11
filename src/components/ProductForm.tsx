@@ -19,6 +19,7 @@ export type ProductFormData = {
   price5: number | null;
   price10: number | null;
   shipping: number | null;
+  shippingMax: number | null;
   inStock: boolean;
 };
 
@@ -56,13 +57,16 @@ export default function ProductForm({ product }: { product?: ProductFormData }) 
         </div>
         <p className="-mt-2 text-xs text-sage">Laissez un prix vide si ce format n’est pas proposé.</p>
 
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-medium">Frais de livraison (MAD)</span>
-          <input name="shipping" type="number" min={0} defaultValue={product?.shipping ?? ""} className="field" placeholder="Ex : 19" />
-          <span className="mt-1.5 block text-xs text-sage">
-            Vide : le prix affiché est final. 0 : « Livraison incluse ». Sinon : le montant s’ajoute au prix (ex : 40 + 19).
-          </span>
-        </label>
+        <div>
+          <p className="mb-1.5 text-sm font-medium">Frais de livraison (MAD)</p>
+          <div className="grid grid-cols-2 gap-4">
+            <input name="shipping" type="number" min={0} defaultValue={product?.shipping ?? ""} className="field" placeholder="À partir de : 19" aria-label="Frais de livraison minimum" />
+            <input name="shippingMax" type="number" min={0} defaultValue={product?.shippingMax ?? ""} className="field" placeholder="Jusqu’à : 35" aria-label="Frais de livraison maximum" />
+          </div>
+          <p className="mt-1.5 text-xs text-sage">
+            Vide : le prix affiché est final. 0 : « Livraison incluse ». Un montant : il s’ajoute au prix. Avec un second montant, le client voit une fourchette (ex : 19 à 35 MAD).
+          </p>
+        </div>
 
         <div className="grid grid-cols-2 gap-4">
           <Field label="Genre">
