@@ -45,10 +45,9 @@ export default async function HomePage({
             <Link href="#formats" className="btn btn-ghost">Nos formats</Link>
           </div>
         </div>
-        <img src="./9pm.jpg" className="mx-auto w-full max-w-xs md:max-w-sm rounded-t-l-[1rem] rounded-b-r-[1rem] " />
+        <img src="./9pm.jpg" className="mx-auto w-full max-w-xs md:max-w-sm rounded-tl-[1rem] rounded-br-[1rem] " />
       </section>
 
-      {/* PACKS */}
       {packs.length > 0 && (
         <section id="packs" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-10">
           <h2 className="font-display text-4xl">Les packs</h2>
