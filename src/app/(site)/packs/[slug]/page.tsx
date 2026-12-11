@@ -50,7 +50,7 @@ export default async function PackPage({ params }: { params: { slug: string } })
                 <li key={idx}>
                   <Link href={`/produits/${i.product.slug}`} className="flex items-center justify-between px-4 py-3 text-sm hover:text-amber-deep">
                     <span><b className="font-semibold">{i.product.name}</b> <span className="text-sage">· {i.ml} ml</span></span>
-                    <span className="text-sage">{formatMAD(itemPrice(i.product, i.ml) ?? 0)}</span>
+                    {/* <span className="text-sage">{formatMAD(itemPrice(i.product, i.ml) ?? 0)}</span> */}
                   </Link>
                 </li>
               ))}
