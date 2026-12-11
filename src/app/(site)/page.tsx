@@ -104,7 +104,7 @@ export default async function HomePage({
       </section>
 
       {/* FORMATS */}
-      <section id="formats" className="mx-auto mt-16 max-w-6xl scroll-mt-20 px-5">
+      {/* <section id="formats" className="mx-auto mt-16 max-w-6xl scroll-mt-20 px-5">
         <div className="grid gap-10 rounded-2xl bg-glass p-8 md:grid-cols-3 md:p-12">
           <div>
             <h2 className="font-display text-3xl leading-tight">Essayez sans vous engager.</h2>
@@ -118,7 +118,7 @@ export default async function HomePage({
             <p className="mt-2 text-sm leading-relaxed text-sage">Pour les coups de cœur : assez de jus pour l’adopter, assez petit pour le glisser dans une poche.</p>
           </div>
         </div>
-      </section>
+      </section> */}
     </>
   );
 }
