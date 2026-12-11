@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const data = await loadPackBySlug(params.slug);
-  return { title: data ? `${data.pack.name} — My Decanti` : "Pack introuvable — My Decanti" };
+  return { title: data ? `${data.pack.name} — Ma Decanti` : "Pack introuvable — Ma Decanti" };
 }
 
 export default async function PackPage({ params }: { params: { slug: string } }) {

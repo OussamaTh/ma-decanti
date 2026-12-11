@@ -6,9 +6,9 @@ const display = Bodoni_Moda({ subsets: ["latin"], variable: "--font-display", st
 const sans = Manrope({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  title: "My Decanti — Décants de parfums en 5 ml et 10 ml",
+  title: "Ma Decanti — Décants de parfums en 5 ml et 10 ml",
   description:
-    "My Decanti propose des décants de parfums inspirés des grandes fragrances, en flacons de 5 ml et 10 ml. Essayez avant d'investir, à prix doux. Prix en MAD.",
+    "Ma Decanti propose des décants de parfums inspirés des grandes fragrances, en flacons de 5 ml et 10 ml. Essayez avant d'investir, à prix doux. Prix en MAD.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

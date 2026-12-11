@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const p = await prisma.product.findUnique({ where: { slug: params.slug } });
-  return { title: p ? `${p.name} — My Decanti` : "Parfum introuvable — My Decanti" };
+  return { title: p ? `${p.name} — Ma Decanti` : "Parfum introuvable — Ma Decanti" };
 }
 
 export default async function ProductPage({ params }: { params: { slug: string } }) {

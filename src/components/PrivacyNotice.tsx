@@ -45,7 +45,7 @@ export default function PrivacyNotice() {
 
         <h2 id="privacy-title" className="mt-5 font-display text-3xl leading-tight">Votre vie privée, simplement.</h2>
         <p className="mt-3 leading-relaxed text-sage">
-          My Decanti ne collecte aucune donnée sur vous : pas de compte, pas de formulaire, pas de suivi.
+          Ma Decanti ne collecte aucune donnée sur vous : pas de compte, pas de formulaire, pas de suivi.
           Passer commande, c’est simplement envoyer un message WhatsApp avec le détail de votre article (nom, format et prix).
           Vous restez libre de confirmer ou non.
         </p>

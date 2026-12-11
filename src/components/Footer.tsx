@@ -14,7 +14,7 @@ export default function Footer() {
         </div>
         <div className="md:text-right">
           <p className="font-display text-2xl">Une question, une recommandation ?</p>
-          <a href={whatsappLink("Bonjour My Decanti, j'ai une question.")} target="_blank" rel="noopener noreferrer"
+          <a href={whatsappLink("Bonjour Ma Decanti, j'ai une question.")} target="_blank" rel="noopener noreferrer"
              className="btn mt-5 bg-amber text-ink hover:bg-glass">
             <MessageCircle size={18} /> Écrire sur WhatsApp
           </a>

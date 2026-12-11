@@ -45,7 +45,7 @@ export default async function HomePage({
             <Link href="#formats" className="btn btn-ghost">Nos formats</Link>
           </div>
         </div>
-        <img src="./9pm.jpg" className="mx-auto w-full max-w-xs md:max-w-sm" />
+        <img src="./9pm.jpg" className="mx-auto w-full max-w-xs md:max-w-sm rounded-t-l-[1rem] rounded-b-r-[1rem] " />
       </section>
 
       {/* PACKS */}
@@ -82,9 +82,8 @@ export default async function HomePage({
               <Link
                 key={f.label}
                 href={`/?${params.toString()}#catalogue`}
-                className={`rounded-full border px-4 py-1.5 text-sm ${
-                  active ? "border-ink bg-ink text-glass" : "border-line hover:border-ink"
-                }`}
+                className={`rounded-full border px-4 py-1.5 text-sm ${active ? "border-ink bg-ink text-glass" : "border-line hover:border-ink"
+                  }`}
               >
                 {f.label}
               </Link>

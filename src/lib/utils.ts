@@ -85,7 +85,7 @@ function shippingLines(price: number, shipping: number | null) {
 export function productOrderMessage(name: string, ml: number, price: number, shipping: number | null) {
   const ship = shippingLines(price, shipping);
   return [
-    "Bonjour My Decanti, je souhaite commander ce décant :",
+    "Bonjour Ma Decanti, je souhaite commander ce décant :",
     "",
     `• ${name} (${ml} ml) — ${formatMAD(price)}`,
     ...ship.fr,
@@ -95,7 +95,7 @@ export function productOrderMessage(name: string, ml: number, price: number, shi
     SEPARATOR,
     "",
     ...rtl([
-      "مرحباً My Decanti، أريد طلب هذا الديكانت:",
+      "مرحباً Ma Decanti، أريد طلب هذا الديكانت:",
       "",
       `• ${name} (${ml} مل) — ${formatDH(price)}`,
       ...ship.ar,
@@ -113,7 +113,7 @@ export function packOrderMessage(
 ) {
   const ship = shippingLines(price, shipping);
   return [
-    `Bonjour My Decanti, je souhaite commander le pack « ${packName} » :`,
+    `Bonjour Ma Decanti, je souhaite commander le pack « ${packName} » :`,
     "",
     ...items.map((i) => `• ${i.name} (${i.ml} ml)`),
     "",
@@ -125,7 +125,7 @@ export function packOrderMessage(
     SEPARATOR,
     "",
     ...rtl([
-      `مرحباً My Decanti، أريد طلب الباك «${packName}»:`,
+      `مرحباً Ma Decanti، أريد طلب الباك «${packName}»:`,
       "",
       ...items.map((i) => `• ${i.name} (${i.ml} مل)`),
       "",
