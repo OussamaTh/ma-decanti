@@ -42,7 +42,7 @@ export default async function HomePage({
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="#catalogue" className="btn btn-primary">Découvrir le catalogue</Link>
-            {/* <Link href="#formats" className="btn btn-ghost">Nos formats</Link> */}
+            <Link href="#formats" className="btn btn-ghost">Nos formats</Link>
           </div>
         </div>
         <img src="./9pm.jpg" className="mx-auto w-full max-w-xs md:max-w-sm rounded-tl-[1rem] rounded-br-[1rem] " />
