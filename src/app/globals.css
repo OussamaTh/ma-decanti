@@ -10,16 +10,28 @@
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98];
   }
-  .btn-primary { @apply bg-ink text-glass hover:bg-amber-deep; }
+  .btn-primary { @apply bg-ink text-glass hover:bg-amber-deep hover:shadow-lg; }
   .btn-ghost { @apply border border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-glass; }
   .field {
     @apply w-full rounded-lg border border-line bg-glass px-4 py-2.5 text-sm outline-none focus:border-amber;
   }
 }
 
-/* Le flacon se remplit une seule fois au chargement de la page d'accueil */
+/* Apparition en douceur au défilement (voir le composant Reveal) */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 0.8, 0.3, 1);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Le flacon se remplit une seule fois au chargement (composant Vial, non utilisé actuellement) */
 @keyframes fill-up {
   from { transform: translateY(270px); }
   to   { transform: translateY(0); }
@@ -27,6 +39,9 @@
 .vial-liquid { animation: fill-up 2.4s cubic-bezier(.22,.8,.3,1) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .vial-liquid { animation: none; }
   html { scroll-behavior: auto; }
+  .vial-liquid { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .animate-fade-up, .animate-fade-in, .animate-pop { animation: none; }
+  .btn { transition: none; }
 }

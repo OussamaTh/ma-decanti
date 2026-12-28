@@ -25,7 +25,8 @@ export default async function EditPackPage({ params }: { params: { id: string } 
           description: pack.description,
           images: parseImages(pack.images),
           price: pack.price,
-          shipping: pack.shipping,
+          shippingEnabled: pack.shippingEnabled,
+          giftProductId: pack.giftProductId,
           items: parsePackItems(pack.items),
           inStock: pack.inStock,
         }}

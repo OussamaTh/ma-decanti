@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useFormState } from "react-dom";
 import { ImagePlus, X } from "lucide-react";
 import { saveProduct, type FormState } from "@/lib/actions";
-import { GENDERS } from "@/lib/utils";
+import { GENDERS, SHIPPING_TEXT } from "@/lib/utils";
 import { compressInputFiles } from "@/lib/compress";
 import SubmitButton from "./SubmitButton";
 
@@ -18,7 +18,7 @@ export type ProductFormData = {
   images: string[];
   price5: number | null;
   price10: number | null;
-  shipping: number | null;
+  shippingEnabled: boolean;
   inStock: boolean;
 };
 
@@ -47,20 +47,19 @@ export default function ProductForm({ product }: { product?: ProductFormData }) 
         </Field>
 
         <div className="grid grid-cols-2 gap-4">
-          <Field label="Prix du décant 5 ml (MAD)">
-            <input name="price5" type="number" min={1} defaultValue={product?.price5 ?? ""} className="field" placeholder="Ex : 60" />
-          </Field>
-          <Field label="Prix du décant 10 ml (MAD)">
+          <Field label="Prix du décant 10 ml (MAD) *">
             <input name="price10" type="number" min={1} defaultValue={product?.price10 ?? ""} className="field" placeholder="Ex : 100" />
           </Field>
+          <Field label="Prix du décant 5 ml (facultatif)">
+            <input name="price5" type="number" min={1} defaultValue={product?.price5 ?? ""} className="field" placeholder="Laisser vide" />
+          </Field>
         </div>
-        <p className="-mt-2 text-xs text-sage">Laissez un prix vide si ce format n’est pas proposé.</p>
 
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-medium">Frais de livraison (MAD)</span>
-          <input name="shipping" type="number" min={0} defaultValue={product?.shipping ?? ""} className="field" placeholder="Ex : 19" />
-          <span className="mt-1.5 block text-xs text-sage">
-            Vide : le prix affiché est final. 0 : « Livraison incluse ». Sinon : le montant s’ajoute au prix (ex : 40 + 19).
+        <label className="flex items-start gap-3 rounded-lg bg-glass p-4 text-sm">
+          <input type="checkbox" name="shippingEnabled" defaultChecked={product?.shippingEnabled ?? false} className="mt-0.5 h-4 w-4 accent-[#C98A2E]" />
+          <span>
+            <b className="block font-medium">Activer la livraison</b>
+            <span className="text-sage">Affiche « {SHIPPING_TEXT} » sur la carte, la fiche du parfum et dans le message de commande.</span>
           </span>
         </label>
 

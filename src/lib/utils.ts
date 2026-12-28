@@ -54,17 +54,12 @@ export function itemPrice(p: { price5: number | null; price10: number | null }, 
   return ml === 5 ? p.price5 : p.price10;
 }
 
-/* ---------- Livraison ---------- */
-// shipping : null = rien à afficher (le prix est final), 0 = livraison incluse, >0 = frais ajoutés au prix
-export function shippingShort(shipping: number | null) {
-  if (shipping === null) return null;
-  return shipping === 0 ? "Livraison incluse" : `+ ${formatMAD(shipping)} de livraison`;
-}
+export const INSTAGRAM_URL = "https://www.instagram.com/ma_decanti/";
 
-export function shippingTotalText(price: number, shipping: number | null) {
-  if (shipping === null) return null;
-  return shipping === 0 ? "Livraison incluse" : `+ ${formatMAD(shipping)} de livraison · Total ${formatMAD(price + shipping)}`;
-}
+/* ---------- Livraison ---------- */
+// Phrase affichée quand la livraison est activée sur un parfum ou un pack (modifiable ici)
+export const SHIPPING_TEXT = "Livraison partout au Maroc à partir de 29 DH";
+export const SHIPPING_TEXT_AR = "التوصيل إلى جميع أنحاء المغرب ابتداءً من 29 درهم";
 
 /* ---------- Messages de commande WhatsApp (français + arabe) ---------- */
 const formatDH = (n: number) => `${n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ")} درهم`;
@@ -73,32 +68,22 @@ const SEPARATOR = "──────────";
 const CONFIRM_FR = "Pour confirmer votre commande, envoyez « Confirmer ».";
 const CONFIRM_AR = "لتأكيد طلبك، أرسل «تأكيد».";
 
-function shippingLines(price: number, shipping: number | null) {
-  if (shipping === null) return { fr: [] as string[], ar: [] as string[] };
-  if (shipping === 0) return { fr: ["Livraison incluse"], ar: ["التوصيل مشمول"] };
-  return {
-    fr: [`Livraison : ${formatMAD(shipping)}`, "", `Total : ${formatMAD(price + shipping)}`],
-    ar: [`التوصيل: ${formatDH(shipping)}`, "", `المجموع: ${formatDH(price + shipping)}`],
-  };
-}
-
-export function productOrderMessage(name: string, ml: number, price: number, shipping: number | null) {
-  const ship = shippingLines(price, shipping);
+export function productOrderMessage(name: string, ml: number, price: number, shippingEnabled: boolean) {
   return [
-    "Bonjour My Decanti, je souhaite commander ce décant :",
+    "Bonjour Ma Decanti, je souhaite commander ce décant :",
     "",
     `• ${name} (${ml} ml) — ${formatMAD(price)}`,
-    ...ship.fr,
+    ...(shippingEnabled ? [SHIPPING_TEXT] : []),
     "",
     CONFIRM_FR,
     "",
     SEPARATOR,
     "",
     ...rtl([
-      "مرحباً My Decanti، أريد طلب هذا الديكانت:",
+      "مرحباً Ma Decanti، أريد طلب هذا الديكانت:",
       "",
       `• ${name} (${ml} مل) — ${formatDH(price)}`,
-      ...ship.ar,
+      ...(shippingEnabled ? [SHIPPING_TEXT_AR] : []),
       "",
       CONFIRM_AR,
     ]),
@@ -109,28 +94,30 @@ export function packOrderMessage(
   packName: string,
   items: { name: string; ml: number }[],
   price: number,
-  shipping: number | null
+  shippingEnabled: boolean,
+  gift: { name: string } | null = null
 ) {
-  const ship = shippingLines(price, shipping);
   return [
-    `Bonjour My Decanti, je souhaite commander le pack « ${packName} » :`,
+    `Bonjour Ma Decanti, je souhaite commander le pack « ${packName} » :`,
     "",
     ...items.map((i) => `• ${i.name} (${i.ml} ml)`),
+    ...(gift ? [`• ${gift.name} (10 ml) — offert`] : []),
     "",
     `Prix du pack : ${formatMAD(price)}`,
-    ...ship.fr,
+    ...(shippingEnabled ? [SHIPPING_TEXT] : []),
     "",
     CONFIRM_FR,
     "",
     SEPARATOR,
     "",
     ...rtl([
-      `مرحباً My Decanti، أريد طلب الباك «${packName}»:`,
+      `مرحباً Ma Decanti، أريد طلب الباك «${packName}»:`,
       "",
       ...items.map((i) => `• ${i.name} (${i.ml} مل)`),
+      ...(gift ? [`• ${gift.name} (10 مل) — هدية مجانية`] : []),
       "",
       `ثمن الباك: ${formatDH(price)}`,
-      ...ship.ar,
+      ...(shippingEnabled ? [SHIPPING_TEXT_AR] : []),
       "",
       CONFIRM_AR,
     ]),

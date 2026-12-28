@@ -4,15 +4,22 @@ import { useState } from "react";
 import { useFormState } from "react-dom";
 import { ImagePlus, Plus, X } from "lucide-react";
 import { savePack, type FormState } from "@/lib/actions";
-import { formatMAD } from "@/lib/utils";
+import { SHIPPING_TEXT, formatMAD } from "@/lib/utils";
 import { compressInputFiles } from "@/lib/compress";
 import SubmitButton from "./SubmitButton";
 
 type ProductOption = { id: number; name: string; price5: number | null; price10: number | null };
 type Row = { productId: number; ml: number };
 export type PackFormData = {
-  id: number; name: string; description: string; images: string[];
-  price: number; shipping: number | null; items: Row[]; inStock: boolean;
+  id: number;
+  name: string;
+  description: string;
+  images: string[];
+  price: number;
+  shippingEnabled: boolean;
+  giftProductId: number | null;
+  items: Row[];
+  inStock: boolean;
 };
 
 export default function PackForm({ pack, products }: { pack?: PackFormData; products: ProductOption[] }) {
@@ -20,6 +27,7 @@ export default function PackForm({ pack, products }: { pack?: PackFormData; prod
   const [kept, setKept] = useState<string[]>(pack?.images ?? []);
   const [previews, setPreviews] = useState<string[]>([]);
   const [rows, setRows] = useState<Row[]>(pack?.items ?? []);
+  const [giftId, setGiftId] = useState<string>(pack?.giftProductId ? String(pack.giftProductId) : "");
 
   const byId = (id: number) => products.find((p) => p.id === id);
   const sizesOf = (id: number, current?: number) => {
@@ -28,17 +36,24 @@ export default function PackForm({ pack, products }: { pack?: PackFormData; prod
     if (current && !sizes.includes(current)) sizes.push(current);
     return sizes;
   };
+  // Vous vendez des décants de 10 ml : c'est le format proposé par défaut
+  const defaultMl = (id: number) => {
+    const sizes = sizesOf(id);
+    return sizes.includes(10) ? 10 : sizes[0] ?? 10;
+  };
   const priceOf = (r: Row) => {
     const p = byId(r.productId);
     return (r.ml === 5 ? p?.price5 : p?.price10) ?? 0;
   };
-  const regular = rows.reduce((s, r) => s + priceOf(r), 0);
+  const giftOptions = products.filter((p) => p.price10 || String(p.id) === giftId);
+  const giftPrice = giftId ? byId(Number(giftId))?.price10 ?? 0 : 0;
+  const regular = rows.reduce((s, r) => s + priceOf(r), 0) + giftPrice;
 
   const update = (i: number, patch: Partial<Row>) =>
     setRows(rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
   const addRow = () => {
     const p = products[0];
-    if (p) setRows([...rows, { productId: p.id, ml: sizesOf(p.id)[0] ?? 5 }]);
+    if (p) setRows([...rows, { productId: p.id, ml: defaultMl(p.id) }]);
   };
 
   return (
@@ -69,7 +84,7 @@ export default function PackForm({ pack, products }: { pack?: PackFormData; prod
                     value={r.productId}
                     onChange={(e) => {
                       const id = Number(e.target.value);
-                      update(i, { productId: id, ml: sizesOf(id)[0] ?? 5 });
+                      update(i, { productId: id, ml: defaultMl(id) });
                     }}
                     className="field flex-1" aria-label="Parfum"
                   >
@@ -89,6 +104,23 @@ export default function PackForm({ pack, products }: { pack?: PackFormData; prod
           )}
         </div>
 
+        <div>
+          <label className="mb-2 block text-sm font-medium" htmlFor="giftProductId">Décant offert 10 ml (facultatif)</label>
+          <select
+            id="giftProductId"
+            name="giftProductId"
+            value={giftId}
+            onChange={(e) => setGiftId(e.target.value)}
+            className="field"
+          >
+            <option value="">Aucun décant offert</option>
+            {giftOptions.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+          <p className="mt-1.5 text-xs text-sage">
+            Un décant de 10 ml ajouté gratuitement à ce pack. Sa valeur est comptée dans l’économie affichée au client.
+          </p>
+        </div>
+
         <div className="grid grid-cols-2 gap-4">
           <label className="block">
             <span className="mb-1.5 block text-sm font-medium">Prix du pack (MAD) *</span>
@@ -100,13 +132,14 @@ export default function PackForm({ pack, products }: { pack?: PackFormData; prod
           </div>
         </div>
 
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-medium">Frais de livraison (MAD)</span>
-          <input name="shipping" type="number" min={0} defaultValue={pack?.shipping ?? ""} className="field" placeholder="Ex : 19" />
-          <span className="mt-1.5 block text-xs text-sage">
-            Vide : le prix affiché est final. 0 : « Livraison incluse ». Sinon : le montant s’ajoute au prix (ex : 40 + 19).
+        <label className="flex items-start gap-3 rounded-lg bg-glass p-4 text-sm">
+          <input type="checkbox" name="shippingEnabled" defaultChecked={pack?.shippingEnabled ?? false} className="mt-0.5 h-4 w-4 accent-[#C98A2E]" />
+          <span>
+            <b className="block font-medium">Activer la livraison</b>
+            <span className="text-sage">Affiche « {SHIPPING_TEXT} » sur la carte, la fiche du pack et dans le message de commande.</span>
           </span>
         </label>
+
         <label className="flex items-center gap-3 text-sm font-medium">
           <input type="checkbox" name="inStock" defaultChecked={pack?.inStock ?? true} className="h-4 w-4 accent-[#C98A2E]" />
           En stock

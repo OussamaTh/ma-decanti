@@ -45,3 +45,19 @@ Chaque produit et chaque pack a un champ « Frais de livraison » : vide = prix 
 3. Storage > Blob : créer un store et le connecter au projet (crée `BLOB_READ_WRITE_TOKEN`).
 4. Settings > Environment Variables : ajouter `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `AUTH_SECRET`, `NEXT_PUBLIC_WHATSAPP`.
 5. Redéployer. Le build crée les tables automatiquement (`prisma db push`).
+
+## Version 2 : nouveautés
+- Carrousel de la page d'accueil, géré dans l'admin (`/admin/carrousel`).
+- Décant offert (10 ml) dans un pack : section « Décant offert » du formulaire de pack.
+- Case « Activer la livraison » sur chaque parfum et chaque pack : affiche « Livraison partout au Maroc à partir de 29 DH ». Le texte se modifie dans `src/lib/utils.ts` (`SHIPPING_TEXT`).
+- Lien Instagram dans la barre de navigation et le pied de page (`INSTAGRAM_URL` dans `src/lib/utils.ts`).
+- Animations d'apparition et effets au survol (désactivés si le visiteur a réduit les animations dans son système).
+
+### Commandes après la mise à jour
+```bash
+npm install
+npx prisma generate
+npx prisma db push
+npm run dev
+```
+Sur Vercel, `npm run build` exécute déjà `prisma generate` et `prisma db push` automatiquement.

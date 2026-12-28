@@ -16,6 +16,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             <nav className="flex gap-5 text-sm font-medium">
               <Link href="/admin" className="hover:text-amber-deep">Produits</Link>
               <Link href="/admin/packs" className="hover:text-amber-deep">Packs</Link>
+              <Link href="/admin/carrousel" className="hover:text-amber-deep">Carrousel</Link>
             </nav>
           </div>
           <div className="flex items-center gap-5 text-sm font-medium">

@@ -8,32 +8,45 @@ datasource db {
 }
 
 model Product {
-  id          Int      @id @default(autoincrement())
-  slug        String   @unique
-  name        String
-  inspiredBy  String   @default("")      // ex : "Inspiré de Sauvage"
-  description String   @default("")
-  notes       String   @default("")      // notes olfactives séparées par des virgules
-  gender      String   @default("mixte") // homme | femme | mixte
-  images      String   @default("[]")    // tableau JSON de chemins : ["/uploads/xxx.jpg"]
-  price5      Int?                       // prix du décant 5 ml en MAD (null = non proposé)
-  price10     Int?                       // prix du décant 10 ml en MAD (null = non proposé)
-  shipping    Int?                       // frais de livraison en MAD (null = non mentionnés, 0 = livraison incluse)
-  inStock     Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              Int      @id @default(autoincrement())
+  slug            String   @unique
+  name            String
+  inspiredBy      String   @default("")      // ex : "Inspiré de Sauvage"
+  description     String   @default("")
+  notes           String   @default("")      // notes olfactives séparées par des virgules
+  gender          String   @default("mixte") // homme | femme | mixte
+  images          String   @default("[]")    // tableau JSON d'URL ou de chemins d'images
+  price5          Int?                       // prix du décant 5 ml en MAD (facultatif)
+  price10         Int?                       // prix du décant 10 ml en MAD
+  shipping        Int?                       // ANCIEN champ (plus utilisé), conservé pour ne rien supprimer en base
+  shippingEnabled Boolean  @default(false)   // affiche « Livraison partout au Maroc à partir de 29 DH »
+  inStock         Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
 
 model Pack {
-  id          Int      @id @default(autoincrement())
-  slug        String   @unique
-  name        String
-  description String   @default("")
-  images      String   @default("[]")  // tableau JSON de chemins d'images
-  price       Int                       // prix du pack en MAD
-  shipping    Int?                      // frais de livraison en MAD (null = non mentionnés, 0 = livraison incluse)
-  items       String   @default("[]")  // JSON : [{ "productId": 1, "ml": 5 }, ...]
-  inStock     Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              Int      @id @default(autoincrement())
+  slug            String   @unique
+  name            String
+  description     String   @default("")
+  images          String   @default("[]")  // tableau JSON d'URL ou de chemins d'images
+  price           Int                       // prix du pack en MAD
+  shipping        Int?                      // ANCIEN champ (plus utilisé), conservé pour ne rien supprimer en base
+  shippingEnabled Boolean  @default(false)  // affiche « Livraison partout au Maroc à partir de 29 DH »
+  giftProductId   Int?                      // décant offert (10 ml) avec le pack, facultatif
+  items           String   @default("[]")  // JSON : [{ "productId": 1, "ml": 10 }, ...]
+  inStock         Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// Images du carrousel de la page d'accueil (gérées depuis l'admin)
+model Slide {
+  id        Int      @id @default(autoincrement())
+  image     String                      // URL ou chemin de l'image
+  title     String   @default("")       // texte affiché sur l'image (facultatif)
+  link      String   @default("")       // lien au clic (facultatif) : /packs/... ou https://...
+  position  Int      @default(0)        // ordre d'affichage
+  createdAt DateTime @default(now())
 }

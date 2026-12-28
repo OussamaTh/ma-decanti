@@ -25,8 +25,8 @@ async function compressImage(file: File, maxSize = 1600, quality = 0.85): Promis
 }
 
 /** Remplace les fichiers choisis dans l'<input type="file"> par leur version réduite. */
-export async function compressInputFiles(input: HTMLInputElement) {
-  const files = await Promise.all(Array.from(input.files ?? []).map((f) => compressImage(f)));
+export async function compressInputFiles(input: HTMLInputElement, maxSize = 1600) {
+  const files = await Promise.all(Array.from(input.files ?? []).map((f) => compressImage(f, maxSize)));
   const dt = new DataTransfer();
   files.forEach((f) => dt.items.add(f));
   input.files = dt.files;

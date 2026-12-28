@@ -23,7 +23,7 @@ export default async function EditProductPage({ params }: { params: { id: string
           images: parseImages(product.images),
           price5: product.price5,
           price10: product.price10,
-          shipping: product.shipping,
+          shippingEnabled: product.shippingEnabled,
           inStock: product.inStock,
         }}
       />

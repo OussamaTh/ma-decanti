@@ -11,7 +11,7 @@ import { prisma } from "./prisma";
 import { createSession, destroySession, isAdmin } from "./auth";
 import { parseImages, slugify } from "./utils";
 
-export type FormState = { error?: string } | undefined;
+export type FormState = { error?: string; success?: boolean } | undefined;
 
 /* ---------- Authentification ---------- */
 
@@ -125,22 +125,6 @@ function parsePrice(value: FormDataEntryValue | null) {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-// Frais de livraison : vide = non mentionnés (null), 0 = livraison incluse
-function parseShipping(value: FormDataEntryValue | null) {
-  const s = String(value ?? "").trim();
-  if (!s) return null;
-  const n = Math.round(Number(s));
-  return Number.isFinite(n) && n >= 0 ? n : null;
-}
-
-// Fourchette de livraison : "shipping" = minimum, "shippingMax" = maximum (ignoré s'il n'est pas supérieur au minimum)
-function parseShippingPair(fd: FormData) {
-  const shipping = parseShipping(fd.get("shipping"));
-  let shippingMax = parseShipping(fd.get("shippingMax"));
-  if (shipping === null || shippingMax === null || shippingMax <= shipping) shippingMax = null;
-  return { shipping, shippingMax };
-}
-
 async function requireAdmin() {
   if (!(await isAdmin())) redirect("/admin/login");
 }
@@ -159,7 +143,7 @@ export async function saveProduct(_: FormState, fd: FormData): Promise<FormState
 
   if (!name) return { error: "Le nom du parfum est obligatoire." };
   if (price5 === null && price10 === null)
-    return { error: "Renseignez au moins un prix (5 ml ou 10 ml)." };
+    return { error: "Renseignez au moins un prix (10 ml ou 5 ml)." };
 
   const existing = id ? await prisma.product.findUnique({ where: { id } }) : null;
   const oldImages = existing ? parseImages(existing.images) : [];
@@ -192,7 +176,7 @@ export async function saveProduct(_: FormState, fd: FormData): Promise<FormState
     images: JSON.stringify([...kept, ...added]),
     price5,
     price10,
-    ...parseShippingPair(fd),
+    shippingEnabled: fd.get("shippingEnabled") === "on",
     inStock: fd.get("inStock") === "on",
   };
 
@@ -244,16 +228,14 @@ export async function savePack(_: FormState, fd: FormData): Promise<FormState> {
   if (price === null) return { error: "Renseignez le prix du pack." };
   if (items.length === 0) return { error: "Ajoutez au moins un décant dans le pack." };
 
-  // Décant offert (facultatif)
+  // Décant offert (facultatif) : toujours un décant de 10 ml
   const giftId = Number(fd.get("giftProductId") || 0);
-  const giftMlRaw = Number(fd.get("giftMl") || 0);
   let giftProductId: number | null = null;
-  let giftMl: number | null = null;
   if (giftId) {
-    if (giftMlRaw !== 5 && giftMlRaw !== 10) return { error: "Choisissez le format du décant offert (5 ml ou 10 ml)." };
-    if (!(await prisma.product.findUnique({ where: { id: giftId } }))) return { error: "Le parfum offert est introuvable." };
+    const giftProduct = await prisma.product.findUnique({ where: { id: giftId } });
+    if (!giftProduct) return { error: "Le parfum offert est introuvable." };
+    if (!giftProduct.price10) return { error: "Le parfum offert doit avoir un prix en 10 ml." };
     giftProductId = giftId;
-    giftMl = giftMlRaw;
   }
 
   const existing = id ? await prisma.pack.findUnique({ where: { id } }) : null;
@@ -283,9 +265,8 @@ export async function savePack(_: FormState, fd: FormData): Promise<FormState> {
     description: String(fd.get("description") ?? "").trim(),
     images: JSON.stringify([...kept, ...added]),
     price,
-    ...parseShippingPair(fd),
+    shippingEnabled: fd.get("shippingEnabled") === "on",
     giftProductId,
-    giftMl,
     items: JSON.stringify(items),
     inStock: fd.get("inStock") === "on",
   };
@@ -312,5 +293,57 @@ export async function togglePackStock(id: number) {
   const pack = await prisma.pack.findUnique({ where: { id } });
   if (!pack) return;
   await prisma.pack.update({ where: { id }, data: { inStock: !pack.inStock } });
+  revalidatePath("/", "layout");
+}
+
+/* ---------- Carrousel de la page d'accueil ---------- */
+
+export async function addSlide(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+
+  const file = fd.get("image");
+  if (!(file instanceof File) || file.size === 0) return { error: "Choisissez une image." };
+
+  const title = String(fd.get("title") ?? "").trim().slice(0, 80);
+  const link = String(fd.get("link") ?? "").trim();
+  if (link && !(link.startsWith("/") || /^https?:\/\//i.test(link))) {
+    return { error: "Le lien doit commencer par / (page du site, ex : /packs/mon-pack) ou par https://" };
+  }
+
+  const saved = await trySaveFiles([file]);
+  if ("error" in saved) return { error: saved.error };
+  if (saved.added.length === 0)
+    return { error: "Image refusée : formats JPG, PNG, WebP ou AVIF, 5 Mo maximum." };
+
+  const last = await prisma.slide.findFirst({ orderBy: { position: "desc" } });
+  await prisma.slide.create({
+    data: { image: saved.added[0], title, link, position: (last?.position ?? 0) + 1 },
+  });
+
+  revalidatePath("/", "layout");
+  return { success: true };
+}
+
+export async function deleteSlide(id: number) {
+  await requireAdmin();
+  const slide = await prisma.slide.findUnique({ where: { id } });
+  if (!slide) return;
+  await prisma.slide.delete({ where: { id } });
+  await removeFiles([slide.image]);
+  revalidatePath("/", "layout");
+}
+
+export async function moveSlide(id: number, direction: "up" | "down") {
+  await requireAdmin();
+  const slides = await prisma.slide.findMany({ orderBy: [{ position: "asc" }, { id: "asc" }] });
+  const from = slides.findIndex((s) => s.id === id);
+  const to = direction === "up" ? from - 1 : from + 1;
+  if (from < 0 || to < 0 || to >= slides.length) return;
+
+  const reordered = [...slides];
+  [reordered[from], reordered[to]] = [reordered[to], reordered[from]];
+  await prisma.$transaction(
+    reordered.map((s, index) => prisma.slide.update({ where: { id: s.id }, data: { position: index + 1 } }))
+  );
   revalidatePath("/", "layout");
 }

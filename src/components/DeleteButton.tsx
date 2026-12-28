@@ -1,7 +1,7 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { deletePack, deleteProduct } from "@/lib/actions";
+import { deletePack, deleteProduct, deleteSlide } from "@/lib/actions";
 
 export default function DeleteButton({
   id,
@@ -10,9 +10,9 @@ export default function DeleteButton({
 }: {
   id: number;
   name: string;
-  kind?: "product" | "pack";
+  kind?: "product" | "pack" | "slide";
 }) {
-  const action = (kind === "pack" ? deletePack : deleteProduct).bind(null, id);
+  const action = (kind === "pack" ? deletePack : kind === "slide" ? deleteSlide : deleteProduct).bind(null, id);
   return (
     <form
       action={action}

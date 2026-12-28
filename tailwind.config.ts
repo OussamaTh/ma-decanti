@@ -19,6 +19,25 @@ const config: Config = {
         display: ["var(--font-display)", "Georgia", "serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
+      keyframes: {
+        fadeUp: {
+          from: { opacity: "0", transform: "translateY(24px)" },
+          to: { opacity: "1", transform: "none" },
+        },
+        fadeIn: {
+          from: { opacity: "0" },
+          to: { opacity: "1" },
+        },
+        pop: {
+          from: { opacity: "0", transform: "translateY(12px) scale(0.95)" },
+          to: { opacity: "1", transform: "none" },
+        },
+      },
+      animation: {
+        "fade-up": "fadeUp 0.9s cubic-bezier(0.22, 0.8, 0.3, 1) both",
+        "fade-in": "fadeIn 0.4s ease both",
+        pop: "pop 0.5s cubic-bezier(0.22, 0.8, 0.3, 1) both",
+      },
     },
   },
   plugins: [],

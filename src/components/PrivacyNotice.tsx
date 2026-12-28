@@ -39,8 +39,8 @@ export default function PrivacyNotice() {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-ink/60 px-5" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
-      <div className="w-full max-w-md rounded-2xl bg-glass p-7 shadow-2xl">
+    <div className="fixed inset-0 z-[60] grid animate-fade-in place-items-center bg-ink/60 px-5" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+      <div className="w-full max-w-md animate-pop rounded-2xl bg-glass p-7 shadow-2xl">
         <span className="grid h-11 w-11 place-items-center rounded-full bg-ink text-amber"><ShieldCheck size={22} /></span>
 
         <h2 id="privacy-title" className="mt-5 font-display text-3xl leading-tight">Votre vie privée, simplement.</h2>

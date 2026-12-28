@@ -1,6 +1,6 @@
-import { MessageCircle } from "lucide-react";
+import { Instagram, MessageCircle } from "lucide-react";
 import Logo from "./Logo";
-import { whatsappLink } from "@/lib/utils";
+import { INSTAGRAM_URL, whatsappLink } from "@/lib/utils";
 
 export default function Footer() {
   return (
@@ -14,15 +14,29 @@ export default function Footer() {
         </div>
         <div className="md:text-right">
           <p className="font-display text-2xl">Une question, une recommandation ?</p>
-          <a href={whatsappLink("Bonjour Ma Decanti, j'ai une question.")} target="_blank" rel="noopener noreferrer"
-             className="btn mt-5 bg-amber text-ink hover:bg-glass">
-            <MessageCircle size={18} /> Écrire sur WhatsApp
-          </a>
+          <div className="mt-5 flex flex-wrap gap-3 md:justify-end">
+            <a
+              href={whatsappLink("Bonjour Ma Decanti, j'ai une question.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn bg-amber text-ink hover:bg-glass"
+            >
+              <MessageCircle size={18} /> Écrire sur WhatsApp
+            </a>
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn border border-glass/40 text-glass hover:bg-glass hover:text-ink"
+            >
+              <Instagram size={18} /> Instagram
+            </a>
+          </div>
         </div>
       </div>
       <div className="space-y-2 border-t border-glass/15 px-5 py-6 text-center text-xs text-glass/55">
         <p>Ce site ne collecte aucune donnée sur ses visiteurs. Les commandes se font par message direct sur WhatsApp.</p>
-        <p>© {new Date().getFullYear()} My Decanti. Les parfums « inspirés de » sont des créations indépendantes, non affiliées aux marques citées.</p>
+        <p>© {new Date().getFullYear()} Ma Decanti. Les parfums « inspirés de » sont des créations indépendantes, non affiliées aux marques citées.</p>
       </div>
     </footer>
   );
