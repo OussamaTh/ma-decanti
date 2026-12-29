@@ -103,7 +103,7 @@ export default async function HomePage({
           </div>
 
           <div className="mt-6 flex flex-wrap gap-2">
-            {filters.map((f) => {
+            {filters.reverse().map((f) => {
               const active = f.value === genre;
               const params = new URLSearchParams();
               if (f.value) params.set("genre", f.value);
