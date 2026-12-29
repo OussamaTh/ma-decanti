@@ -31,7 +31,7 @@ export default async function HomePage({
         }
         : {}),
     },
-    orderBy: { createdAt: "desc" },
+    orderBy: { createdAt: "asc" }, // oldest first, new products at the end
   });
 
   const packs = await loadPacks();
