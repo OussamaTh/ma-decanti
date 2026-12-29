@@ -58,7 +58,7 @@ export default async function HomePage({
         <img
           src="/9pm.jpg"
           alt="Décant de parfum Ma Decanti"
-          className="mx-auto w-full max-w-xs animate-fade-up rounded-tl-[1rem] rounded-br-[1rem] [animation-delay:200ms] md:max-w-sm"
+          className="mx-auto w-full max-w-xs animate-fade-up rounded-tl-[4rem] rounded-br-[4rem] [animation-delay:200ms] md:max-w-sm"
         />
       </section>
 
