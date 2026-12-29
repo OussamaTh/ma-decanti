@@ -23,12 +23,12 @@ export default async function HomePage({
       ...(genre ? { gender: genre } : {}),
       ...(q
         ? {
-            OR: [
-              { name: { contains: q, mode: "insensitive" as const } },
-              { inspiredBy: { contains: q, mode: "insensitive" as const } },
-              { notes: { contains: q, mode: "insensitive" as const } },
-            ],
-          }
+          OR: [
+            { name: { contains: q, mode: "insensitive" as const } },
+            { inspiredBy: { contains: q, mode: "insensitive" as const } },
+            { notes: { contains: q, mode: "insensitive" as const } },
+          ],
+        }
         : {}),
     },
     orderBy: { createdAt: "desc" },
@@ -103,18 +103,19 @@ export default async function HomePage({
           </div>
 
           <div className="mt-6 flex flex-wrap gap-2">
-            {filters.reverse().map((f) => {
+            {[...filters].reverse().map((f) => {
               const active = f.value === genre;
               const params = new URLSearchParams();
               if (f.value) params.set("genre", f.value);
               if (q) params.set("q", q);
+
               return (
                 <Link
                   key={f.label}
                   href={`/?${params.toString()}#catalogue`}
-                  className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
-                    active ? "border-ink bg-ink text-glass" : "border-line hover:border-ink"
-                  }`}
+                  aria-current={active ? "true" : undefined}
+                  className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${active ? "border-ink bg-ink text-glass" : "border-line hover:border-ink"
+                    }`}
                 >
                   {f.label}
                 </Link>
