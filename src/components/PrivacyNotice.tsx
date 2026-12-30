@@ -47,12 +47,12 @@ export default function PrivacyNotice() {
         <p className="mt-3 leading-relaxed text-sage">
           Ma Decanti ne collecte aucune donnée sur vous : pas de compte, pas de formulaire, pas de suivi.
           Passer commande, c’est simplement envoyer un message WhatsApp avec le détail de votre article (nom, format et prix).
-          Vous restez libre de confirmer ou non.
+          
         </p>
 
         <p lang="ar" dir="rtl" className="mt-4 border-t border-line pt-4 leading-relaxed text-sage">
           لا يجمع هذا الموقع أي بيانات عنك. الطلب مجرد رسالة واتساب بسيطة تتضمن تفاصيل المنتج (الاسم، الحجم، الثمن).
-          وأنت من يقرر تأكيد الطلب أو لا.
+          
         </p>
 
         <button ref={buttonRef} onClick={dismiss} className="btn btn-primary mt-6 w-full">J’ai compris · فهمت</button>
